@@ -4,7 +4,8 @@
 > Comtrade ingestion for [seven requested materials](MATERIAL_SCOPE.md) under
 > `etl/gmis/`. The existing public map and
 > committed datasets remain the MineralFlows baseline. See [DEPLOYMENT.md](DEPLOYMENT.md)
-> for a clean-PC rebuild and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) before
+> and [CODEX_HANDOFF.md](CODEX_HANDOFF.md) for a clean-PC rebuild and hand-off;
+> read [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) before
 > treating the prototype as worldwide coverage.
 
 The GUI now has **Map** and **Thailand trade** workspaces. Thailand trade lists

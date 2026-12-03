@@ -1,48 +1,84 @@
-# Rebuild on another PC
+# Rebuild GMIS on another computer
 
-## Prerequisites
+The development work is on the public GitHub fork at
+<https://github.com/KarinKalinta/mineralflows>, branch
+`feat/gmis-copper-integration`. Clone that branch until
+<https://github.com/cjt3-alt/mineralflows/pull/13> is merged. After a merge,
+clone the upstream `main` branch instead. The GitHub copy includes the GUI,
+published snapshots, refresh scripts, workflows, and this hand-off. It does
+not need this PC's local database or cached downloads to run.
 
-Install Git, Node.js 24 with npm, and Python 3.12. Copy
-`GMIS-development.bundle` to the other PC and clone it. No local caches or
-database are required to build the baseline site.
-After startup, open `?workspace=materials&material=gold` to inspect the new
-Materials workspace. The Map tab returns to the preserved MineralFlows map.
+## Windows setup (PowerShell)
 
-```bash
-git clone -b feat/gmis-copper-integration GMIS-development.bundle GMIS
+Install Git, Node.js 24 (with npm), and Python 3.12. Then run:
+
+```powershell
+git clone --branch feat/gmis-copper-integration https://github.com/KarinKalinta/mineralflows.git GMIS
 cd GMIS
 npm ci
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r etl/requirements.txt
 npm run typecheck
 npm run lint
 npm test
 npm run build
-python -m venv .venv
-.venv/Scripts/python -m pip install -r etl/requirements.txt
-.venv/Scripts/python -m pip install comtradeapicall==1.4.0
-.venv/Scripts/python -m unittest etl.gmis.test_gmis
-.venv/Scripts/python etl/pipeline.py --offline --no-manual --dry-run
+.venv\Scripts\python.exe -m ruff check etl/
+.venv\Scripts\python.exe -m ruff format --check etl/
+.venv\Scripts\python.exe -m unittest etl.gmis.test_refresh_thailand
+npm run dev
 ```
 
-On Linux/macOS use `.venv/bin/python`. The bundle includes repository history
-and this development branch. The untracked `etl/gmis/data/` database is optional
-and intentionally excluded. To preserve its local sample and revision history,
-copy that directory separately; it is not needed for a fresh synchronization.
+Open <http://localhost:5173/?workspace=materials&material=copper> for the
+Thailand trade view. The map view is
+<http://localhost:5173/?country=THA&lens=trade>. Stop the server with Ctrl+C.
+For Linux/macOS, use `.venv/bin/python` in place of
+`.venv\Scripts\python.exe`.
 
-## Sample local retrieval
+## Refresh the two published feeds
 
-```bash
-.venv/Scripts/python -m etl.gmis.sync --material copper --period 2023 --reporter 152 --partner 156 --hs-code 740311 --flow X
+```powershell
+.venv\Scripts\python.exe etl/gmis/refresh_prices.py
+.venv\Scripts\python.exe etl/gmis/refresh_thailand.py
+.venv\Scripts\python.exe -m unittest etl.gmis.test_refresh_thailand
+git diff -- public/data/gmis_prices.json public/data/gmis_thailand.json
 ```
 
-Replace `copper` with `gold`, `silver`, `steel`, `brass`, `titanium`, or
-`aluminum`. Omit `--hs-code` to retrieve every starter code for that material.
-The reporter and partner remain required numeric UN area codes, and each
-command retrieves only that scoped partition. The HS 2022 registry rejects
-periods before 2022. See [MATERIAL_SCOPE.md](MATERIAL_SCOPE.md).
+The first script checks the World Bank Pink Sheet. The second checks the
+Thailand Ministry of Commerce import/export APIs for the latest published
+month. Both leave the checked-in snapshot unchanged when source content has
+not changed. The Thailand script refuses an incomplete code/direction
+snapshot; if it fails, keep the last good file and investigate the source.
+The daily [GMIS refresh workflow](.github/workflows/refresh-gmis-prices.yml)
+does this on GitHub and opens a PR for review. GitHub schedules run from the
+repository's default branch, so this workflow becomes active only after the
+feature PR is merged and Actions are enabled there.
 
-The keyless public preview works only for a query with at most 500 rows. Set
-`COMTRADE_KEY` in the environment to use the keyed data endpoint; never put it
-in source, a `.env` committed to Git, or frontend assets. The command saves
-original rows and sync history in ignored `etl/gmis/data/trade.sqlite`.
-Review the current UN Comtrade access and usage terms before operating a
-scheduled retrieval or publishing derived data.
+## Local UN Comtrade research connector
+
+The Comtrade connector is separate from the public Thailand feed. Install its
+optional package only if local research is needed:
+
+```powershell
+.venv\Scripts\python.exe -m pip install comtradeapicall==1.4.0
+.venv\Scripts\python.exe -m unittest etl.gmis.test_gmis
+.venv\Scripts\python.exe -m etl.gmis.sync --material copper --period 2023 --reporter 152 --partner 156 --hs-code 740311 --flow X
+```
+
+The keyless API preview has a 500-row limit per partition. A subscription key
+can be placed in the `COMTRADE_KEY` environment variable, never in the repo.
+Fetched rows and revision history are stored in ignored
+`etl/gmis/data/trade.sqlite`. The file is not needed to rebuild the GUI.
+Review UN Comtrade's current redistribution terms before publishing any of
+those rows or derived observations.
+
+## Offline fallback
+
+If GitHub is unavailable, the `GMIS-development.bundle` supplied alongside
+this working copy holds the full repository history and development branch:
+
+```powershell
+git clone --branch feat/gmis-copper-integration GMIS-development.bundle GMIS
+```
+
+Then follow the same setup steps. The GitHub branch is the primary hand-off;
+the bundle is a backup.
