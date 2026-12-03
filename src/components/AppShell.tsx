@@ -347,7 +347,11 @@ export function AppShell() {
         <MaterialWorkspace
           selectedId={selectedMaterialId}
           onSelect={setSelectedMaterialId}
-          onOpenMap={() => setWorkspace('map')}
+          onOpenMap={() => {
+            setFilters((current) => ({ ...current, country: 'THA' }))
+            setLens('trade')
+            setWorkspace('map')
+          }}
           mapCoverage={mapCoverage}
         />
       ) : (

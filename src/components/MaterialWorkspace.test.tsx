@@ -23,9 +23,10 @@ describe('material workspace', () => {
     expect(screen.getByRole('heading', { name: 'Gold' })).toBeTruthy()
     expect(screen.getByText('No published map dataset for this material.')).toBeTruthy()
     expect(screen.getByText(/Retrieved observations are not published in this GUI/)).toBeTruthy()
-    expect(screen.getByText('710812')).toBeTruthy()
+    expect(screen.getAllByText('710812')).toHaveLength(2)
+    expect(screen.getByRole('heading', { name: 'Thailand imports and exports' })).toBeTruthy()
     expect(screen.getByText(/monthly average; published after the month ended/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: /Open map/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /View Thailand map/ })).toBeNull()
   })
 
   it('lets a user select materials and open the existing copper map', async () => {
@@ -43,7 +44,7 @@ describe('material workspace', () => {
     expect(screen.getByText(/500 trade routes and 120 sites/)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /Brass/ }))
     expect(onSelect).toHaveBeenCalledWith('brass')
-    await user.click(screen.getByRole('button', { name: /Open map/ }))
+    await user.click(screen.getByRole('button', { name: /View Thailand map/ }))
     expect(onOpenMap).toHaveBeenCalledOnce()
   })
 

@@ -1,4 +1,4 @@
-name: Refresh GMIS prices
+name: Refresh GMIS feeds
 
 on:
   schedule:
@@ -10,7 +10,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: refresh-gmis-prices
+  group: refresh-gmis-feeds
   cancel-in-progress: false
 
 jobs:
@@ -26,6 +26,10 @@ jobs:
       - run: pip install -r etl/requirements.txt
       - name: Download and validate the World Bank workbook
         run: python etl/gmis/refresh_prices.py
+      - name: Download and validate Thailand trade data
+        run: python etl/gmis/refresh_thailand.py
+      - name: Verify Thailand code and direction coverage
+        run: python -m unittest etl.gmis.test_refresh_thailand
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -36,13 +40,15 @@ jobs:
       - name: Open a reviewable data update
         uses: peter-evans/create-pull-request@v7
         with:
-          add-paths: public/data/gmis_prices.json
-          branch: data/gmis-prices
+          add-paths: |
+            public/data/gmis_prices.json
+            public/data/gmis_thailand.json
+          branch: data/gmis-feeds
           delete-branch: true
-          commit-message: Refresh GMIS monthly prices
-          title: Refresh GMIS monthly prices
+          commit-message: Refresh GMIS monthly feeds
+          title: Refresh GMIS monthly feeds
           body: |
-            World Bank Pink Sheet monthly prices for gold, silver, aluminium, and copper.
-            The workbook URL, SHA-256, retrieval date, units, and latest observation month are in the JSON diff.
+            World Bank Pink Sheet prices and Thailand Ministry of Commerce HS-code trade values.
+            Source URLs, checksums, retrieval dates, units, and observation months are in the JSON diff.
             Review the diff before merging; the existing Deploy workflow publishes merged data.
           labels: data

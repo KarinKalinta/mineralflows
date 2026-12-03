@@ -82,7 +82,7 @@ export function TopBar({
                 : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            {item === 'map' ? 'Map' : 'Materials'}
+            {item === 'map' ? 'Map' : 'Thailand trade'}
           </button>
         ))}
       </nav>

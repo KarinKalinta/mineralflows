@@ -1,5 +1,6 @@
 import registry from '../../etl/gmis/registry.json'
 import priceFeed from '../../public/data/gmis_prices.json'
+import thaiFeed from '../../public/data/gmis_thailand.json'
 
 export interface MapCoverage {
   flowCount: number
@@ -54,6 +55,8 @@ function quantityText(basis: string): string {
     : 'Reported net weight'
 }
 
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+
 export function MaterialWorkspace({
   selectedId,
   onSelect,
@@ -69,14 +72,17 @@ export function MaterialWorkspace({
   const latestPrice = prices.at(-1)
   const recentPrices = prices.slice(-6).reverse()
   const sourceNote = sourceNotes[selected.id]
+  const thaiRecords = thaiFeed.records.filter((item) => item.material === selected.id)
+  const thaiRecord = (code: string, direction: string) =>
+    thaiRecords.find((item) => item.hs_code === code && item.direction === direction)
 
   return (
     <main id="materials" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto bg-void px-4 py-6 text-ink sm:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="border-b border-line pb-5">
-          <h2 className="font-display text-xl font-semibold">Materials</h2>
+          <h2 className="font-display text-xl font-semibold">Thailand metal trade</h2>
           <p className="mt-1 text-sm text-dim">
-            Trade categories and data availability for the seven materials in scope.
+            Monthly imports and exports by HS category, with benchmark prices and map coverage kept separate.
           </p>
         </div>
 
@@ -100,7 +106,7 @@ export function MaterialWorkspace({
                     >
                       <span className="block font-medium">{material.name}</span>
                       <span className="block text-xs text-muted">
-                        {published ? 'Map data available' : priceFeed.observations.some((item) => item.material === material.id) ? 'Monthly price available' : 'Source identified'}
+                        {published ? 'Thai trade · map routes' : 'Thai import/export data'}
                       </span>
                     </button>
                   </li>
@@ -123,12 +129,40 @@ export function MaterialWorkspace({
                   onClick={onOpenMap}
                   className="border border-line-strong px-3 py-1.5 text-sm text-ink hover:border-accent"
                 >
-                  Open map →
+                  View Thailand map →
                 </button>
               )}
             </div>
 
             <p className="max-w-3xl border-b border-line py-5 text-sm text-dim">{selected.scope_note}</p>
+
+            <div className="border-b border-line py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold">Thailand imports and exports</h4>
+                <span className="text-xs text-muted">{thaiFeed.period} · checked {thaiFeed.retrieved_at}</span>
+              </div>
+              <p className="mt-2 max-w-3xl text-sm text-dim">
+                Value in USD, grouped by HS 2022 category. Each figure sums the partner rows returned by Thailand's Ministry of Commerce. Categories represent different product forms and are not added together.
+              </p>
+              <div className="mt-4 overflow-x-auto border-y border-line">
+                <table className="w-full min-w-[620px] border-collapse text-left text-sm">
+                  <thead className="text-xs text-muted"><tr><th className="py-2 pr-4 font-medium">HS category</th><th className="py-2 pr-4 text-right font-medium">Imports · month</th><th className="py-2 pr-4 text-right font-medium">Exports · month</th><th className="py-2 pr-4 text-right font-medium">Imports · YTD</th><th className="py-2 text-right font-medium">Exports · YTD</th></tr></thead>
+                  <tbody>{entries.map((entry) => {
+                    const imports = thaiRecord(entry.hs_code, 'import')
+                    const exports = thaiRecord(entry.hs_code, 'export')
+                    return <tr key={entry.hs_code} className="border-t border-line align-top">
+                      <th scope="row" className="py-3 pr-4 font-normal"><span className="font-mono text-xs text-ink">{entry.hs_code}</span><span className="mt-1 block max-w-[15rem] text-xs text-dim">{entry.description}</span></th>
+                      <td className="py-3 pr-4 text-right tabular-nums">{imports ? usd.format(imports.value_usd) : '—'}</td>
+                      <td className="py-3 pr-4 text-right tabular-nums">{exports ? usd.format(exports.value_usd) : '—'}</td>
+                      <td className="py-3 pr-4 text-right tabular-nums text-dim">{imports ? usd.format(imports.ytd_value_usd) : '—'}</td>
+                      <td className="py-3 text-right tabular-nums text-dim">{exports ? usd.format(exports.ytd_value_usd) : '—'}</td>
+                    </tr>
+                  })}</tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-xs text-muted">YTD: {thaiFeed.ytd_definition}. This is trade value, not metal weight, domestic consumption, or a full-material total. Exports may include re-exports.</p>
+              <a href={thaiFeed.source_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-accent underline underline-offset-2">Thailand Ministry of Commerce source ↗</a>
+            </div>
 
             <div className="border-b border-line py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
