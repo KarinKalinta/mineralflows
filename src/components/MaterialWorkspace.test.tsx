@@ -24,6 +24,7 @@ describe('material workspace', () => {
     expect(screen.getByText('No published map dataset for this material.')).toBeTruthy()
     expect(screen.getByText(/Retrieved observations are not published in this GUI/)).toBeTruthy()
     expect(screen.getByText('710812')).toBeTruthy()
+    expect(screen.getByText(/monthly average; published after the month ended/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Open map/ })).toBeNull()
   })
 
@@ -44,5 +45,13 @@ describe('material workspace', () => {
     expect(onSelect).toHaveBeenCalledWith('brass')
     await user.click(screen.getByRole('button', { name: /Open map/ }))
     expect(onOpenMap).toHaveBeenCalledOnce()
+  })
+
+  it('labels brass as having no benchmark price without treating its trade codes as observations', () => {
+    render(
+      <MaterialWorkspace selectedId="brass" onSelect={vi.fn()} onOpenMap={vi.fn()} mapCoverage={coverage} />,
+    )
+    expect(screen.getByText('No World Bank Pink Sheet price series for brass.')).toBeTruthy()
+    expect(screen.getByText(/No published map dataset for this material/)).toBeTruthy()
   })
 })

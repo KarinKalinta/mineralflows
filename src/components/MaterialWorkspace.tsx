@@ -1,4 +1,5 @@
 import registry from '../../etl/gmis/registry.json'
+import priceFeed from '../../public/data/gmis_prices.json'
 
 export interface MapCoverage {
   flowCount: number
@@ -29,6 +30,24 @@ const stageNames: Record<string, string> = {
   other_articles: 'Other articles',
 }
 
+const sourceNotes: Record<string, { text: string; url: string; label: string }> = {
+  steel: {
+    text: 'Worldsteel publishes monthly crude steel production. This is a production measure, not a steel price or trade route.',
+    url: 'https://worldsteel.org/data/steel-data-viewer/',
+    label: 'Worldsteel data viewer',
+  },
+  titanium: {
+    text: 'USGS publishes annual titanium mineral concentrate and titanium metal statistics. These are different production stages.',
+    url: 'https://www.usgs.gov/centers/national-minerals-information-center/mineral-commodity-summaries',
+    label: 'USGS mineral summaries',
+  },
+  brass: {
+    text: 'Brass has trade categories for copper-zinc alloys, but no standalone price or production feed is published here yet.',
+    url: 'https://comtrade.un.org/en/api-docs',
+    label: 'UN Comtrade API',
+  },
+}
+
 function quantityText(basis: string): string {
   return basis === 'reported_net_weight_of_ore'
     ? 'Ore or concentrate mass'
@@ -46,6 +65,10 @@ export function MaterialWorkspace({
   const entries = registry.entries.filter((entry) => entry.metal === selected.id)
   const coverage = mapCoverage[selected.id]
   const hasMapData = !!coverage && (coverage.flowCount > 0 || coverage.siteCount > 0)
+  const prices = priceFeed.observations.filter((item) => item.material === selected.id)
+  const latestPrice = prices.at(-1)
+  const recentPrices = prices.slice(-6).reverse()
+  const sourceNote = sourceNotes[selected.id]
 
   return (
     <main id="materials" tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto bg-void px-4 py-6 text-ink sm:px-8">
@@ -77,7 +100,7 @@ export function MaterialWorkspace({
                     >
                       <span className="block font-medium">{material.name}</span>
                       <span className="block text-xs text-muted">
-                        {published ? 'Map data available' : 'No published map data'}
+                        {published ? 'Map data available' : priceFeed.observations.some((item) => item.material === material.id) ? 'Monthly price available' : 'Source identified'}
                       </span>
                     </button>
                   </li>
@@ -106,6 +129,32 @@ export function MaterialWorkspace({
             </div>
 
             <p className="max-w-3xl border-b border-line py-5 text-sm text-dim">{selected.scope_note}</p>
+
+            <div className="border-b border-line py-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="text-sm font-semibold">Monthly benchmark price</h4>
+                <span className="text-xs text-muted">World Bank Pink Sheet · checked {priceFeed.retrieved_at}</span>
+              </div>
+              {latestPrice ? (
+                <>
+                  <p className="mt-3 font-display text-2xl font-semibold tabular-nums">
+                    {latestPrice.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}
+                    <span className="ml-2 font-sans text-sm font-normal text-dim">{latestPrice.unit}</span>
+                  </p>
+                  <p className="mt-1 text-xs text-muted">{latestPrice.period} monthly average; published after the month ended.</p>
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full min-w-[340px] border-collapse text-left text-xs">
+                      <thead><tr className="border-b border-line text-muted"><th className="py-2 font-medium">Month</th><th className="py-2 text-right font-medium">Price</th></tr></thead>
+                      <tbody>{recentPrices.map((item) => <tr key={item.period} className="border-b border-line"><td className="py-2">{item.period}</td><td className="py-2 text-right tabular-nums">{item.value.toLocaleString('en-US', { maximumFractionDigits: 2 })}</td></tr>)}</tbody>
+                    </table>
+                  </div>
+                  <a href={priceFeed.source_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-accent underline underline-offset-2">World Bank source ↗</a>
+                </>
+              ) : (
+                <p className="mt-2 text-sm text-dim">No World Bank Pink Sheet price series for {selected.name.toLowerCase()}.</p>
+              )}
+              {sourceNote && <p className="mt-3 text-sm text-dim">{sourceNote.text} <a href={sourceNote.url} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">{sourceNote.label} ↗</a></p>}
+            </div>
 
             <div className="grid gap-5 border-b border-line py-5 sm:grid-cols-2">
               <div>

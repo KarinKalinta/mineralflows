@@ -9,9 +9,21 @@
 
 The GUI now has **Map** and **Materials** workspaces. Materials lists the seven
 requested materials and their HS 2022 starter categories, with an explicit
-published-map status. It does not display local Comtrade sample records. A
+published-map status. It also shows the World Bank's dated monthly price series
+for gold, silver, aluminium, and copper. A scheduled GitHub Action checks the
+official workbook daily and opens a PR when it changes. The app does not display
+local Comtrade sample records. A
 selection can be shared as `?workspace=materials&material=gold`; copper links
 back to the existing map.
+
+The price feed is `public/data/gmis_prices.json`. Rebuild it on another PC with
+`python etl/gmis/refresh_prices.py` after installing `etl/requirements.txt`. It
+records the workbook URL, SHA-256, retrieval date, period, and original units.
+The daily Action checks for a new monthly publication; it does not provide
+intraday prices. Merging its reviewed PR triggers the existing Pages deployment.
+Steel's public monthly production source, titanium's annual USGS source, and
+brass's HS trade categories are linked in the Materials GUI. They are not yet
+published observation feeds or map routes.
 
 A static, client-only web app that visualises critical mineral supply chains on an interactive map:
 where minerals are mined, processed, and refined, and how they move between countries. Flow lines
