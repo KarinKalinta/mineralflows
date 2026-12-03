@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {"metal": "copper", "hs_code": "260300", "classification": "HS", "stage": "ore_and_concentrate", "quantity_basis": "gross_weight", "metal_content_factor": null, "verified_from": "https://unstats.un.org/unsd/classifications/Econ", "status": "provisional"},
+    {"metal": "copper", "hs_code": "740311", "classification": "HS", "stage": "refined_metal", "quantity_basis": "net_weight", "metal_content_factor": null, "verified_from": "https://unstats.un.org/unsd/classifications/Econ", "status": "provisional"}
+  ]
+}
