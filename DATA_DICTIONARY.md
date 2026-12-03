@@ -8,6 +8,11 @@
 pair retains revisions but deduplicates identical reruns. `sync_log` stores the
 query, attempt time, status, row count or error.
 
+`etl/gmis/registry.json` defines seven material IDs, an HS 2022 revision,
+starter six-digit codes, stage, description, quantity basis and source-check
+status. `metal_content_factor: null` means no defensible conversion factor is
+available; it does not mean zero metal content.
+
 The raw response retains `period`, `freqCode`, `classificationCode`, `cmdCode`,
 reporter and partner codes, `flowCode`, `netWgt`, quantity units, `primaryValue`,
 and estimate flags when the API supplies them. Nulls remain null. API-provided

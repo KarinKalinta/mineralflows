@@ -10,7 +10,8 @@ exports and inventory change cover the same geography, period, stage and metal
 content basis. When inventory change is missing, label `P + I − E` as
 **unadjusted apparent consumption**. A missing essential input yields no result.
 
-The initial registry identifies two copper codes for ingestion, with stage and
-quantity basis. Its entries are marked provisional until the HS revision,
-validity period and code definitions have been checked against the official
-classification tables. No copper content factor is assumed.
+The registry identifies starter HS 2022 trade categories for gold, silver,
+steel, copper, brass, titanium and aluminum, each with a stage and quantity
+basis. Brass is a copper-zinc alloy and is not added to refined copper totals.
+Several steel categories also cover iron. No metal content factor is assumed.
+See [MATERIAL_SCOPE.md](MATERIAL_SCOPE.md) for code-level boundaries.

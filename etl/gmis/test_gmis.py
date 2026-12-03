@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pandas as pd
 
 from .connector import Query, fetch
+from .registry import load_registry, require_classification, select_entries
 from .store import open_store, save
 
 
@@ -62,6 +63,30 @@ class GmisTests(unittest.TestCase):
     def test_month_validation(self):
         with self.assertRaisesRegex(ValueError, "invalid month"):
             Query("202313", "152", "156", "740311", "X", "M").validate()
+
+    def test_all_requested_materials_have_distinct_codes(self):
+        registry = load_registry()
+        self.assertEqual(
+            {item["id"] for item in registry["materials"]},
+            {"gold", "silver", "steel", "copper", "brass", "titanium", "aluminum"},
+        )
+        codes = [entry["hs_code"] for entry in registry["entries"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertTrue(all(entry["metal_content_factor"] is None for entry in registry["entries"]))
+
+    def test_material_and_classification_boundaries(self):
+        registry = load_registry()
+        self.assertEqual(
+            [item["hs_code"] for item in select_entries(registry, "brass", "2023", None)],
+            ["740321", "740721"],
+        )
+        with self.assertRaisesRegex(ValueError, "not registered"):
+            select_entries(registry, "copper", "2023", "740321")
+        with self.assertRaisesRegex(ValueError, "not valid"):
+            select_entries(registry, "gold", "2010", None)
+        with self.assertRaisesRegex(ValueError, "expected HS 2022"):
+            require_classification([{"classificationCode": "H5"}], registry)
+        require_classification([{"classificationCode": "H6"}], registry)
 
 
 if __name__ == "__main__":

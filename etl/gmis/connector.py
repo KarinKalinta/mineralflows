@@ -34,6 +34,8 @@ class Query:
             raise ValueError("one six-digit HS code is required")
         if self.flow not in {"M", "X"}:
             raise ValueError("flow must be M or X")
+        if self.classification not in {"HS", "H6", "H5", "H4", "H3", "H2", "H1", "H0"}:
+            raise ValueError("unsupported HS classification revision")
         if not self.reporter.isdigit() or not self.partner.isdigit():
             raise ValueError("reporter and partner must be UN numeric codes")
 

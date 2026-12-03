@@ -10,12 +10,15 @@ is inert and the committed trade flows come from ADB-WTO TiCM.
 
 ## GMIS prototype boundary
 
-`etl/gmis/connector.py` uses the official `comtradeapicall` package. It makes a
+`etl/gmis/connector.py` uses the official `comtradeapicall` package. The
+seven-material registry assigns distinct HS 2022 codes and stages. It makes a
 count request before retrieving a single reporter, partner, period, six-digit HS
 code and direction. A query above the endpoint cap fails; there is no offset
 pagination to pretend otherwise. `store.py` keeps original response rows in a
 local SQLite database and records each attempt. A stable observation key plus a
 payload hash makes reruns idempotent while retaining changed source revisions.
+The public `H6` route failed in live testing, so retrieval uses the `HS` route
+and verifies that every returned record declares `H6` before storage.
 
 This local store is separate from the public map contract. Publication of UN
 Comtrade-derived rows and merge precedence with TiCM require a source-rights

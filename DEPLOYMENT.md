@@ -29,8 +29,14 @@ copy that directory separately; it is not needed for a fresh synchronization.
 ## Sample local retrieval
 
 ```bash
-.venv/Scripts/python -m etl.gmis.sync --period 2023 --reporter 152 --partner 156 --hs-code 740311 --flow X
+.venv/Scripts/python -m etl.gmis.sync --material copper --period 2023 --reporter 152 --partner 156 --hs-code 740311 --flow X
 ```
+
+Replace `copper` with `gold`, `silver`, `steel`, `brass`, `titanium`, or
+`aluminum`. Omit `--hs-code` to retrieve every starter code for that material.
+The reporter and partner remain required numeric UN area codes, and each
+command retrieves only that scoped partition. The HS 2022 registry rejects
+periods before 2022. See [MATERIAL_SCOPE.md](MATERIAL_SCOPE.md).
 
 The keyless public preview works only for a query with at most 500 rows. Set
 `COMTRADE_KEY` in the environment to use the keyed data endpoint; never put it

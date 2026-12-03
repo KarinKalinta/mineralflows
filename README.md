@@ -1,7 +1,8 @@
 # MineralFlows
 
-> **GMIS development branch:** `feat/gmis-copper-integration` adds a local UN
-> Comtrade ingestion prototype under `etl/gmis/`. The existing public map and
+> **GMIS development branch:** `feat/gmis-copper-integration` adds local UN
+> Comtrade ingestion for [seven requested materials](MATERIAL_SCOPE.md) under
+> `etl/gmis/`. The existing public map and
 > committed datasets remain the MineralFlows baseline. See [DEPLOYMENT.md](DEPLOYMENT.md)
 > for a clean-PC rebuild and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) before
 > treating the prototype as worldwide coverage.
