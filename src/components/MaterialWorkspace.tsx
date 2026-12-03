@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react'
 import registry from '../../etl/gmis/registry.json'
 import priceFeed from '../../public/data/gmis_prices.json'
 import thaiFeed from '../../public/data/gmis_thailand.json'
+import { fetchThaiTrade, thaiTradeUrl, type ThaiTradeResult } from '../data/thailandLive.ts'
 
 export interface MapCoverage {
   flowCount: number
@@ -63,8 +65,31 @@ export function MaterialWorkspace({
   onOpenMap,
   mapCoverage,
 }: MaterialWorkspaceProps) {
-  const selected = registry.materials.find((material) => material.id === selectedId) ?? registry.materials[0]
-  if (!selected) return null
+  const selected = (registry.materials.find((material) => material.id === selectedId) ?? registry.materials[0])!
+  const [liveTrade, setLiveTrade] = useState<{ key: string; result?: ThaiTradeResult; error?: boolean } | null>(null)
+  const [refreshToken, setRefreshToken] = useState(0)
+  const requestKey = `${selected.id}:${refreshToken}`
+  const checking = liveTrade?.key !== requestKey
+  const liveError = liveTrade?.key === requestKey && liveTrade.error === true
+  useEffect(() => {
+    const controller = new AbortController()
+    const codes = registry.entries.filter((entry) => entry.metal === selected.id)
+    fetchThaiTrade(selected.id, codes, controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted) return
+        if (result.period < thaiFeed.period) throw new Error('Live API returned an older period than the saved snapshot')
+        setLiveTrade({ key: requestKey, result })
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return
+        setLiveTrade({ key: requestKey, error: true })
+      })
+    return () => controller.abort()
+  }, [selected.id, requestKey])
+  useEffect(() => {
+    const timer = window.setInterval(() => setRefreshToken((current) => current + 1), 60 * 60 * 1000)
+    return () => window.clearInterval(timer)
+  }, [])
   const entries = registry.entries.filter((entry) => entry.metal === selected.id)
   const coverage = mapCoverage[selected.id]
   const hasMapData = !!coverage && (coverage.flowCount > 0 || coverage.siteCount > 0)
@@ -72,7 +97,12 @@ export function MaterialWorkspace({
   const latestPrice = prices.at(-1)
   const recentPrices = prices.slice(-6).reverse()
   const sourceNote = sourceNotes[selected.id]
-  const thaiRecords = thaiFeed.records.filter((item) => item.material === selected.id)
+  const currentLive = liveTrade?.key === requestKey ? liveTrade.result : null
+  const thaiRecords = currentLive?.records ?? thaiFeed.records.filter((item) => item.material === selected.id)
+  const thaiPeriod = currentLive?.period ?? thaiFeed.period
+  const thaiChecked = currentLive
+    ? `Live API checked ${new Date(currentLive.checkedAt).toLocaleString()}`
+    : `Saved snapshot checked ${thaiFeed.retrieved_at}`
   const thaiRecord = (code: string, direction: string) =>
     thaiRecords.find((item) => item.hs_code === code && item.direction === direction)
 
@@ -139,11 +169,15 @@ export function MaterialWorkspace({
             <div className="border-b border-line py-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h4 className="text-sm font-semibold">Thailand imports and exports</h4>
-                <span className="text-xs text-muted">{thaiFeed.period} · checked {thaiFeed.retrieved_at}</span>
+                <div className="flex items-center gap-3">
+                  <span role="status" className="text-xs text-muted">{thaiPeriod} · {thaiChecked}{checking ? ' · checking source…' : ''}</span>
+                  <button type="button" onClick={() => setRefreshToken((current) => current + 1)} disabled={checking} className="border border-line-strong px-2 py-1 text-xs text-ink hover:border-accent disabled:text-muted">Refresh now</button>
+                </div>
               </div>
               <p className="mt-2 max-w-3xl text-sm text-dim">
-                Value in USD, grouped by HS 2022 category. Each figure sums the partner rows returned by Thailand's Ministry of Commerce. Categories represent different product forms and are not added together.
+                Latest published monthly trade value in USD, grouped by HS 2022 category. The table checks Thailand's Ministry of Commerce API on load and hourly. Categories represent different product forms and are not added together.
               </p>
+              {liveError && <p className="mt-2 text-xs text-alert">Live source unavailable; showing the saved snapshot. Use Refresh now to retry.</p>}
               <div className="mt-4 overflow-x-auto border-y border-line">
                 <table className="w-full min-w-[620px] border-collapse text-left text-sm">
                   <thead className="text-xs text-muted"><tr><th className="py-2 pr-4 font-medium">HS category</th><th className="py-2 pr-4 text-right font-medium">Imports · month</th><th className="py-2 pr-4 text-right font-medium">Exports · month</th><th className="py-2 pr-4 text-right font-medium">Imports · YTD</th><th className="py-2 text-right font-medium">Exports · YTD</th></tr></thead>
@@ -151,7 +185,7 @@ export function MaterialWorkspace({
                     const imports = thaiRecord(entry.hs_code, 'import')
                     const exports = thaiRecord(entry.hs_code, 'export')
                     return <tr key={entry.hs_code} className="border-t border-line align-top">
-                      <th scope="row" className="py-3 pr-4 font-normal"><span className="font-mono text-xs text-ink">{entry.hs_code}</span><span className="mt-1 block max-w-[15rem] text-xs text-dim">{entry.description}</span></th>
+                      <th scope="row" className="py-3 pr-4 font-normal"><span className="font-mono text-xs text-ink">{entry.hs_code}</span><span className="mt-1 block max-w-[15rem] text-xs text-dim">{entry.description}</span><span className="mt-1 block text-xs font-normal"><a href={thaiTradeUrl('import', thaiPeriod, entry.hs_code)} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">Import source ↗</a><span className="mx-2 text-muted">·</span><a href={thaiTradeUrl('export', thaiPeriod, entry.hs_code)} target="_blank" rel="noreferrer" className="text-accent underline underline-offset-2">Export source ↗</a></span></th>
                       <td className="py-3 pr-4 text-right tabular-nums">{imports ? usd.format(imports.value_usd) : '—'}</td>
                       <td className="py-3 pr-4 text-right tabular-nums">{exports ? usd.format(exports.value_usd) : '—'}</td>
                       <td className="py-3 pr-4 text-right tabular-nums text-dim">{imports ? usd.format(imports.ytd_value_usd) : '—'}</td>
@@ -160,7 +194,7 @@ export function MaterialWorkspace({
                   })}</tbody>
                 </table>
               </div>
-              <p className="mt-3 text-xs text-muted">YTD: {thaiFeed.ytd_definition}. This is trade value, not metal weight, domestic consumption, or a full-material total. Exports may include re-exports.</p>
+              <p className="mt-3 text-xs text-muted">YTD: January through {thaiPeriod}. This is trade value, not metal weight, domestic consumption, or a full-material total. Exports may include re-exports.</p>
               <a href={thaiFeed.source_url} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs text-accent underline underline-offset-2">Thailand Ministry of Commerce source ↗</a>
             </div>
 

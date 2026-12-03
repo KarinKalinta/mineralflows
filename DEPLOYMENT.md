@@ -31,6 +31,11 @@ npm run dev
 Open <http://localhost:5173/?workspace=materials&material=copper> for the
 Thailand trade view. The map view is
 <http://localhost:5173/?country=THA&lens=trade>. Stop the server with Ctrl+C.
+The Thailand table contacts `tradereport.moc.go.th` directly when opened and
+once per hour; **Refresh now** rechecks it on demand. The source publishes
+monthly statistics, not individual transactions as they occur. If the new
+computer cannot reach the API, the table identifies its saved snapshot and
+keeps the last published figures visible.
 For Linux/macOS, use `.venv/bin/python` in place of
 `.venv\Scripts\python.exe`.
 

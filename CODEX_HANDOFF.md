@@ -23,7 +23,9 @@ computer. This file records the state to preserve when Codex resumes.
   routes are not national import/export totals.
 - Thailand trade workspace: all seven requested materials (gold, silver,
   steel, copper, brass, titanium, aluminium) have two HS 2022 starter
-  categories each. [gmis_thailand.json](public/data/gmis_thailand.json) holds
+  categories each. The browser queries the Ministry API on load, hourly, and
+  on demand. It shows the checked time and source status. If a query fails, it
+  falls back to the labeled [gmis_thailand.json](public/data/gmis_thailand.json) snapshot, which holds
   one import and one export record per code for the latest published month,
   currently October 2026. Values are USD sums of partner rows returned by the
   Thailand Ministry of Commerce API, with year-to-date values. Different HS
@@ -56,7 +58,7 @@ computer. This file records the state to preserve when Codex resumes.
    [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) before broadening material
    coverage or making map claims.
 3. Run typecheck, lint, frontend tests/build, Python ruff, and the Thailand
-   snapshot test. The current local result was 130 passing frontend tests and
+   snapshot test. The current local result was 133 passing frontend tests and
    one passing Thailand snapshot test.
 4. If reviewing PR #13, compare source provenance, dates, units, and the 14
    code-by-direction pairs. Merge only after review; the upstream maintainer
@@ -75,5 +77,6 @@ computer. This file records the state to preserve when Codex resumes.
   `refresh_thailand.py` chooses the latest month with published gold import
   values and fails if any code/direction has no partner rows. Investigate a
   failure rather than replacing the last good snapshot.
-- Price and trade files update on a monthly publication cadence. The daily
-  workflow checks for changes; it is not a real-time market feed.
+- The Ministry publishes trade statistics monthly. The browser reads the
+  source live, but that does not make the underlying statistics real-time
+  transactions. The daily workflow keeps the fallback snapshot current.
