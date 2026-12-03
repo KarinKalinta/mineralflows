@@ -9,7 +9,7 @@
     {"id": "gold", "name": "Gold", "kind": "element", "scope_note": "Starter trade codes cover non-monetary gold forms only."},
     {"id": "silver", "name": "Silver", "kind": "element", "scope_note": "Unwrought and semi-manufactured forms are separate."},
     {"id": "steel", "name": "Steel", "kind": "material_family", "scope_note": "Starter HS headings also cover iron; these are not a pure-steel total."},
-    {"id": "copper", "name": "Copper", "kind": "element", "scope_note": "Ore gross weight and refined cathode net weight are distinct stages."},
+    {"id": "copper", "name": "Copper", "kind": "element", "scope_note": "Ore material mass and refined cathode net weight are distinct stages."},
     {"id": "brass", "name": "Brass", "kind": "alloy", "scope_note": "Copper-zinc base alloy; never add to refined copper totals."},
     {"id": "titanium", "name": "Titanium", "kind": "element", "scope_note": "Unwrought titanium code also includes powders."},
     {"id": "aluminum", "name": "Aluminum", "kind": "element", "scope_note": "WCO source spelling is aluminium; alloyed and non-alloyed forms stay separate."}

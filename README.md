@@ -7,6 +7,12 @@
 > for a clean-PC rebuild and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) before
 > treating the prototype as worldwide coverage.
 
+The GUI now has **Map** and **Materials** workspaces. Materials lists the seven
+requested materials and their HS 2022 starter categories, with an explicit
+published-map status. It does not display local Comtrade sample records. A
+selection can be shared as `?workspace=materials&material=gold`; copper links
+back to the existing map.
+
 A static, client-only web app that visualises critical mineral supply chains on an interactive map:
 where minerals are mined, processed, and refined, and how they move between countries. Flow lines
 are sized by market value, and every value derived from volume × price is labelled as an estimate

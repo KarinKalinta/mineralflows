@@ -25,6 +25,12 @@ Comtrade-derived rows and merge precedence with TiCM require a source-rights
 decision and complete coverage design. The existing app therefore continues to
 render its existing data.
 
+The React shell now exposes Map and Materials workspaces. Materials imports the
+versioned HS registry at build time and derives published-map availability from
+the validated MineralFlows dataset. It never reads the ignored local SQLite
+store or turns sample retrieval into a public statistic. Workspace and material
+selection round-trip through the query string.
+
 ## Decisions
 
 | Decision | Reason | Alternative and consequence |

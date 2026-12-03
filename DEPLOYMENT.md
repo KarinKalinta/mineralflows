@@ -5,6 +5,8 @@
 Install Git, Node.js 24 with npm, and Python 3.12. Copy
 `GMIS-development.bundle` to the other PC and clone it. No local caches or
 database are required to build the baseline site.
+After startup, open `?workspace=materials&material=gold` to inspect the new
+Materials workspace. The Map tab returns to the preserved MineralFlows map.
 
 ```bash
 git clone -b feat/gmis-copper-integration GMIS-development.bundle GMIS

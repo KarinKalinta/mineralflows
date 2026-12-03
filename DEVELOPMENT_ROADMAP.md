@@ -15,6 +15,13 @@ material passed the classification check. Next: older HS revision mappings, syst
 partner/reporter partitioning, country normalization, mirror comparison,
 rights-cleared derived map export, and guarded integration with TiCM precedence.
 
+## GUI foundation — complete
+
+Map and Materials navigation is functional. The seven-material screen shows
+registry categories and published-map availability without implying that local
+trade samples are public data. Remaining GUI work depends on complete,
+rights-cleared, provenance-preserving datasets for each material.
+
 ## Later phases
 
 Daily incremental scheduling and freshness metadata; institutional production

@@ -18,6 +18,9 @@
   uses `HS` and verifies that returned records declare `H6`.
 - The current map is a 2D MapLibre map. Historical visual flows are a capped
   TiCM subset and do not establish domestic consumption.
+- The Materials GUI currently shows registry and coverage information. Only
+  copper has published map data; the GUI has no seven-material trade chart,
+  production or consumption dashboard yet.
 - A directly declared `topojson-specification` type was added so the baseline
   typecheck passes with an isolated package install. A clean `npm ci` remains
   unverified on this machine; the committed npm lockfile was updated.

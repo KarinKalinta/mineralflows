@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-03 — GUI foundation
+
+- Added a Materials workspace for the seven requested materials with HS 2022
+  category details, stage and weight basis.
+- Added Map and Materials navigation, shareable selection URLs and a path back
+  to the existing copper map.
+- Displayed published-map availability separately from local Comtrade ingestion.
+- Added GUI interaction tests; preserved the existing map and data files.
+
 ## 2026-12-03 — seven-material scope
 
 - Added starter HS 2022 categories for gold, silver, steel, copper, brass,
